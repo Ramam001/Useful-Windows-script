@@ -1,0 +1,41 @@
+@echo off
+title Disable Microsoft Store Auto-Updates
+color 0C
+
+echo ===================================================
+echo Disabling Microsoft Store Automatic Updates
+echo ===================================================
+echo.
+
+:: Check for Administrator privileges
+net session >nul 2>&1
+if %errorLevel% == 0 (
+    echo [OK] Administrator privileges confirmed.
+) else (
+    echo [ERROR] Administrator privileges are required!
+    echo Please close this window, right-click the .bat file, 
+    echo and select "Run as administrator".
+    echo.
+    pause
+    exit /b
+)
+
+:: Apply registry policy to force disable automatic app updates
+echo.
+echo Applying registry fix...
+for /f "usebackq tokens=*" %%a in (`powershell -NoProfile -Command "(Get-Date).AddYears(2).ToString('yyyy-MM-dd')"`) do set PAUSE_DATE=%%a
+reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\InstallService\State" /v AutoUpdatePauseEndTime /t REG_SZ /d "%PAUSE_DATE%" /f
+
+echo.
+echo ===================================================
+echo SUCCESS! Automatic app updates are paused for 2 years.
+echo ===================================================
+echo.
+echo Note: If you check the Microsoft Store Settings, it will 
+echo now show that your updates are paused until %PAUSE_DATE%.
+echo.
+echo You can still update apps manually anytime by opening 
+echo the Microsoft Store, clicking "Library" on the bottom left, 
+echo and clicking "Get updates".
+echo.
+pause
